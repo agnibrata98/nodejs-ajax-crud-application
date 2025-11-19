@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Student Management</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+
+<body class="p-4 bg-light">
+
+    <div class="container">
+
+        <div class="d-flex justify-content-between mb-3">
+            <h2>Student Management</h2>
+
+            <button class="btn btn-primary" data-toggle="modal" data-target="#addModal">
+                + Add Student
+            </button>
+        </div>
+
+        <!-- TABLE -->
+        <div class="card">
+            <div class="card-header bg-dark text-white">All Students</div>
+
+            <div class="card mb-3">
+                <div class="card-body">
+                    <input type="text" id="searchInput" class="form-control"
+                        placeholder="Search by name, email or mobile...">
+                </div>
+            </div>
+
+
+            <div class="card-body p-0">
+                <table class="table table-bordered table-striped mb-0">
+                    <thead class="thead-dark">
+                        <tr>
+                            <th>#</th>
+                            <th>Profile</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Mobile</th>
+                            <th>Created At</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="studentTableBody">
+                        <% students.forEach(function (s, index) { %>
+                            <tr id="row-<%= s._id %>">
+                                <td>
+                                    <%= index + 1 %>
+                                </td>
+
+                                <td>
+                                    <% if (s.profileImage) { %>
+                                        <img src="<%= s.profileImage %>" width="60" height="60"
+                                            class="rounded-circle" />
+                                        <% } else { %> No Image <% } %>
+                                </td>
+
+                                <td>
+                                    <%= s.name %>
+                                </td>
+                                <td>
+                                    <%= s.email %>
+                                </td>
+                                <td>
+                                    <%= s.mobile %>
+                                </td>
+                                <td>
+                                    <%= s.createdAt.toLocaleString() %>
+                                </td>
+
+                                <td>
+                                    <button class="btn btn-sm btn-info editBtn" data-id="<%= s._id %>"
+                                        data-name="<%= s.name %>" data-email="<%= s.email %>"
+                                        data-mobile="<%= s.mobile %>" data-image="<%= s.profileImage %>">
+                                        Edit
+                                    </button>
+
+                                    <button class="btn btn-sm btn-danger deleteBtn" data-id="<%= s._id %>">
+                                        Delete
+                                    </button>
+                                </td>
+                            </tr>
+                            <% }) %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <!--ADD STUDENT MODAL -->
+    <div class="modal fade" id="addModal">
+        <div class="modal-dialog">
+            <div class="modal-content">
+
+                <form id="addForm" enctype="multipart/form-data">
+
+                    <div class="modal-header">
+                        <h5 class="modal-title">Add New Student</h5>
+                        <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    </div>
+
+                    <div class="modal-body">
+
+                        <div class="form-group">
+                            <label>Name</label>
+                            <input type="text" name="name" class="form-control" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" name="email" class="form-control" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Mobile</label>
+                            <input type="text" name="mobile" class="form-control" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Profile Image</label>
+                            <input type="file" name="profileImage" class="form-control" accept="image/*" required>
+                        </div>
+
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                            Close
+                        </button>
+
+                        <button type="submit" class="btn btn-primary">
+                            Save Student
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+
+
+    <!-- EDIT STUDENT MODAL -->
+    <div class="modal fade" id="editModal">
+        <div class="modal-dialog">
+            <div class="modal-content">
+
+                <form id="editForm" enctype="multipart/form-data">
+
+                    <input type="hidden" name="editId">
+
+                    <div class="modal-header">
+                        <h5 class="modal-title">Edit Student</h5>
+                        <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    </div>
+
+                    <div class="modal-body">
+
+                        <div class="form-group">
+                            <label>Name</label>
+                            <input type="text" name="editName" class="form-control" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" name="editEmail" class="form-control" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Mobile</label>
+                            <input type="text" name="editMobile" class="form-control" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Change Profile Image (optional)</label>
+                            <input type="file" name="profileImage" class="form-control" accept="image/*">
+                        </div>
+
+                        <div class="text-center">
+                            <img id="editPreviewImg" src="" width="80" height="80" class="rounded-circle border" />
+                        </div>
+
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                            Close
+                        </button>
+
+                        <button type="submit" class="btn btn-success">
+                            Update
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+
+
+    <!-- BOOTSTRAP JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        //ADD STUDENT AJAX
+        $("#addForm").submit(function (e) {
+            e.preventDefault();
+            let formData = new FormData(this);
+
+            $.ajax({
+                url: "/ajax/create/user",
+                type: "POST",
+                data: formData,
+                processData: false,
+                contentType: false,
+
+                success: function (res) {
+                    if (res.status) {
+
+                        $("#addModal").modal("hide");
+                        $("#addForm")[0].reset();
+
+                        Swal.fire("Success", res.message, "success");
+
+                        let row = `
+              <tr id="row-${res.data._id}">
+                <td>New</td>
+                <td><img src="${res.data.profileImage}" width="60" height="60" class="rounded-circle"/></td>
+                <td>${res.data.name}</td>
+                <td>${res.data.email}</td>
+                <td>${res.data.mobile}</td>
+                <td>${new Date(res.data.createdAt).toLocaleString()}</td>
+                <td>
+                  <button class="btn btn-sm btn-info editBtn"
+                          data-id="${res.data._id}"
+                          data-name="${res.data.name}"
+                          data-email="${res.data.email}"
+                          data-mobile="${res.data.mobile}"
+                          data-image="${res.data.profileImage}">
+                    Edit
+                  </button>
+
+                  <button class="btn btn-sm btn-danger deleteBtn"
+                          data-id="${res.data._id}">
+                    Delete
+                  </button>
+                </td>
+              </tr>
+            `;
+
+                        $("#studentTableBody").prepend(row);
+                    }
+                }
+            });
+        });
+
+
+        //OPEN EDIT MODAL
+        $(document).on("click", ".editBtn", function () {
+
+            let id = $(this).data("id");
+            let name = $(this).data("name");
+            let email = $(this).data("email");
+            let mobile = $(this).data("mobile");
+            let image = $(this).data("image");
+
+            $("input[name='editId']").val(id);
+            $("input[name='editName']").val(name);
+            $("input[name='editEmail']").val(email);
+            $("input[name='editMobile']").val(mobile);
+            $("#editPreviewImg").attr("src", image);
+
+            $("#editModal").modal("show");
+        });
+
+
+        //EDIT AJAX
+        $("#editForm").submit(function (e) {
+            e.preventDefault();
+
+            let id = $("input[name='editId']").val();
+            let formData = new FormData(this);
+
+            $.ajax({
+                url: "/ajax/update/user/" + id,
+                type: "POST",
+                data: formData,
+                processData: false,
+                contentType: false,
+
+                success: function (res) {
+                    if (res.status) {
+                        $("#editModal").modal("hide");
+
+                        Swal.fire("Updated!", res.message, "success");
+
+                        // Update row
+                        $("#row-" + id).html(`
+              <td>Updated</td>
+              <td><img src="${res.data.profileImage}" width="60" height="60" class="rounded-circle"/></td>
+              <td>${res.data.name}</td>
+              <td>${res.data.email}</td>
+              <td>${res.data.mobile}</td>
+              <td>${new Date(res.data.createdAt).toLocaleString()}</td>
+              <td>
+                <button class="btn btn-sm btn-info editBtn"
+                        data-id="${res.data._id}"
+                        data-name="${res.data.name}"
+                        data-email="${res.data.email}"
+                        data-mobile="${res.data.mobile}"
+                        data-image="${res.data.profileImage}">
+                  Edit
+                </button>
+
+                <button class="btn btn-sm btn-danger deleteBtn"
+                        data-id="${res.data._id}">
+                  Delete
+                </button>
+              </td>
+            `);
+                    }
+                }
+            });
+        });
+
+
+        //DELETE AJAX 
+        $(document).on("click", ".deleteBtn", function () {
+
+            let id = $(this).data("id");
+
+            Swal.fire({
+                title: "Are you sure?",
+                text: "This action cannot be undone",
+                icon: "warning",
+                showCancelButton: true
+            })
+                .then((result) => {
+                    if (result.isConfirmed) {
+
+                        $.ajax({
+                            url: "/ajax/delete/user/" + id,
+                            type: "DELETE",
+
+                            success: function (res) {
+                                if (res.status) {
+
+                                    $("#row-" + id).remove();
+
+                                    Swal.fire("Deleted!", res.message, "success");
+                                }
+                            }
+                        });
+                    }
+                });
+        });
+
+        // SEARCH FUNCTIONALITY 
+$("#searchInput").keyup(function () {
+
+  let query = $(this).val();
+
+  $.ajax({
+    url: "/ajax/search",
+    type: "GET",
+    data: { query },
+
+    success: function (res) {
+      if (res.status) {
+        let rows = "";
+
+        res.data.forEach((s, index) => {
+          rows += `
+            <tr id="row-${s._id}">
+              <td>${index + 1}</td>
+              <td>${
+                s.profileImage
+                  ? `<img src="${s.profileImage}" width="60" height="60" class="rounded-circle">`
+                  : "No Image"
+              }</td>
+
+              <td>${s.name}</td>
+              <td>${s.email}</td>
+              <td>${s.mobile}</td>
+              <td>${new Date(s.createdAt).toLocaleString()}</td>
+
+              <td>
+                <button class="btn btn-sm btn-info editBtn"
+                        data-id="${s._id}"
+                        data-name="${s.name}"
+                        data-email="${s.email}"
+                        data-mobile="${s.mobile}"
+                        data-image="${s.profileImage}">
+                  Edit
+                </button>
+
+                <button class="btn btn-sm btn-danger deleteBtn"
+                        data-id="${s._id}">
+                  Delete
+                </button>
+              </td>
+            </tr>
+          `;
+        });
+
+        $("#studentTableBody").html(rows);
+      }
+    }
+  });
+
+});
+
+
+    </script>
+
+</body>
+
+</html>
